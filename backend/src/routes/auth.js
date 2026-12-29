@@ -1,0 +1,21 @@
+import {Router} from 'express';
+import {body,validationResult} from 'express-validator';
+import bcrypt from 'bcryptjs';
+import jwt from 'jsonwebtoken';
+import rateLimit from 'express-rate-limit';
+import {auth} from '../middleware/auth.js';
+import {prisma} from '../db.js';
+const router=Router();
+const loginLimiter=rateLimit({windowMs:15*60*1000,limit:8,standardHeaders:'draft-8',legacyHeaders:false,message:{message:'Too many login attempts. Try again in 15 minutes.'}});
+router.post('/login',loginLimiter,[body('username').trim().isLength({min:3,max:50}),body('password').isLength({min:8,max:100})],async(req,res)=>{
+ const errors=validationResult(req); if(!errors.isEmpty()) return res.status(400).json({message:'Invalid username or password format',errors:errors.array()});
+ const {username,password}=req.body; const user=await prisma.user.findUnique({where:{username}});
+ if(!user || !(await bcrypt.compare(password,user.passwordHash))) return res.status(401).json({message:'Incorrect username or password'});
+ const updated=await prisma.user.update({where:{id:user.id},data:{sessionVersion:{increment:1}}});
+ req.app.get('io').to(`user:${user.id}`).emit('force-logout',{sessionVersion:updated.sessionVersion,message:'You logged in from another browser. This session has been logged out.'});
+ const token=jwt.sign({id:user.id,sv:updated.sessionVersion},process.env.JWT_SECRET,{expiresIn:'12h'});
+ res.json({token,user:{id:user.id,username:user.username,role:user.role}});
+});
+router.get('/me',auth,async(req,res)=>res.json({user:req.user}));
+router.post('/logout',auth,async(req,res)=>{await prisma.user.update({where:{id:req.user.id},data:{sessionVersion:{increment:1}}});res.json({message:'Logged out'});});
+export default router;

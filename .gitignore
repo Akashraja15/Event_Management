@@ -1,0 +1,28 @@
+node_modules/
+.env
+frontend/.env
+backend/uploads/*
+!backend/uploads/.gitkeep
+backend/prisma/dev.db-journal
+
+
+# Allow example environment files
+!.env.example
+
+# Build files
+dist/
+build/
+
+# Logs
+*.log
+
+# Uploaded files
+backend/uploads/*
+
+# Database files (if using SQLite)
+*.db
+*.db-journal
+
+# OS files
+.DS_Store
+Thumbs.db

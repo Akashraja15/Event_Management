@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Event Management Portal
 
 A runnable full-stack event scheduling and administration practical built with React, Node.js, Express, Prisma, SQLite and Socket.IO.
@@ -129,3 +130,6 @@ A timezone is not just a label or a fixed UTC offset. The browser's `datetime-lo
 - This demo keeps the JWT in browser localStorage for straightforward assignment execution. For production, prefer secure, HttpOnly, SameSite cookies plus CSRF protection, HTTPS, stronger password policy, audit logs and secret management.
 - Soft-deleted events remain in the database and their files remain available until permanent deletion. Permanent deletion cascades photo metadata and removes files.
 - The admin dashboard shows the creator, category, publication status, and media filenames/count. The uploaded images are visible on the public event cards after publication.
+=======
+# Event_Management
+>>>>>>> 388d725da218fca51da66737c60fe6395d3c3a1a
